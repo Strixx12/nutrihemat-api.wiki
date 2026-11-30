@@ -1,4 +1,4 @@
-# API Documentation — NutriHemat REST API (v1)
+NutriHemat REST API (v1)
 
 Selamat datang di dokumentasi resmi **NutriHemat REST API**, layanan *backend* berbasis **Laravel 12 & Laravel Sanctum** untuk pemantauan asupan gizi menu merakyat serta rekomendasi intervensi protein ekonomis berbasis *Machine Learning* (**SDGs No. 2: Tanpa Kelaparan / Zero Hunger**).
 
