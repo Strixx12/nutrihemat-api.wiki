@@ -2,7 +2,7 @@ NutriHemat REST API (v1)
 
 > **Proyek:** NutriHemat — Aplikasi Pemantauan Gizi Menu Merakyat Berbasis Laravel 12 API, Sanctum & Machine Learning (SDGs No. 2)  
 > **Institusi:** Institut Teknologi dan Bisnis PalComTech — Mata Kuliah Integrasi Sistem  
-> **Anggota Kelompok:**|  1. Muhammad Ade Suliwardana (`021240015`)<br>2. Natasya Syawalna (`021240033`)<br>3. Sultan Jamaluddin (`021240066`) |
+> **Anggota Kelompok:**  1. Muhammad Ade Suliwardana (`021240015`)<br>2. Natasya Syawalna (`021240033`)<br>3. Sultan Jamaluddin (`021240066`) 
 
 ---
 
