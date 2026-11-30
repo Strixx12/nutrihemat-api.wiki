@@ -11,7 +11,7 @@ Selamat datang di dokumentasi resmi **NutriHemat REST API**, layanan *backend* b
 | **Nama Proyek** | NutriHemat REST API |
 | **Institusi** | Institut Teknologi dan Bisnis PalComTech |
 | **Mata Kuliah** | Integrasi Sistem |
-| **Anggota Kelompok** | 1. Muhammad Ade Suliwardana (`021240015`)<br>2. Natasya Syawalna<br>3. Sultan Jamaluddin |
+| **Anggota Kelompok** | 1. Muhammad Ade Suliwardana (`021240015`)<br>2. Natasya Syawalna (`021240033`)<br>3. Sultan Jamaluddin (`021240066`) |
 
 ### Daftar Isi Dokumentasi
 1. [Mulai Cepat (Quickstart)](#1-mulai-cepat-quickstart)
