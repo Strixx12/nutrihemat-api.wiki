@@ -1,36 +1,14 @@
 NutriHemat REST API (v1)
 
-Selamat datang di dokumentasi resmi **NutriHemat REST API**, layanan *backend* berbasis **Laravel 12 & Laravel Sanctum** untuk pemantauan asupan gizi menu merakyat serta rekomendasi intervensi protein ekonomis berbasis *Machine Learning* (**SDGs No. 2: Tanpa Kelaparan / Zero Hunger**).
+> **Proyek:** NutriHemat — Aplikasi Pemantauan Gizi Menu Merakyat Berbasis Laravel 12 API, Sanctum & Machine Learning (SDGs No. 2)  
+> **Institusi:** Institut Teknologi dan Bisnis PalComTech — Mata Kuliah Integrasi Sistem  
+> **Anggota Kelompok:**|  1. Muhammad Ade Suliwardana (`021240015`)<br>2. Natasya Syawalna (`021240033`)<br>3. Sultan Jamaluddin (`021240066`) |
 
 ---
 
-## Identitas Proyek & Tim Pengembang
+## Panduan Mulai Cepat (Quickstart)
 
-| Informasi | Keterangan |
-| :--- | :--- |
-| **Nama Proyek** | NutriHemat REST API |
-| **Institusi** | Institut Teknologi dan Bisnis PalComTech |
-| **Mata Kuliah** | Integrasi Sistem |
-| **Anggota Kelompok** | 1. Muhammad Ade Suliwardana (`021240015`)<br>2. Natasya Syawalna (`021240033`)<br>3. Sultan Jamaluddin (`021240066`) |
-
-### Daftar Isi Dokumentasi
-1. [Mulai Cepat (Quickstart)](#1-mulai-cepat-quickstart)
-2. [Inventaris Endpoint Utama](#2-inventaris-endpoint-utama)
-3. [Referensi Endpoint Lengkap](#3-referensi-endpoint-lengkap)
-   * [POST /api/v1/auth/login](#post-apiv1authlogin)
-   * [GET /api/v1/foods dan GET /api/v1/foods/{id}](#get-apiv1foods-dan-get-apiv1foodsid)
-   * [POST /api/v1/logs](#post-apiv1logs)
-   * [POST /api/v1/ml/recommend](#post-apiv1mlrecommend)
-4. [Daftar Endpoint Pendukung Lainnya](#4-daftar-endpoint-pendukung-lainnya)
-
----
-
-## 1. Mulai Cepat (Quickstart)
-
-Panduan ini dirancang agar kelompok penguji dapat menyalakan server **NutriHemat API** dan menjalankan *request* pertama kurang dari **3 menit**.
-
-### A. Menjalankan Server Proyek Secara Lokal
-Jalankan perintah berikut secara berurutan di terminal pada folder proyek:
+Jalankan perintah berikut pada folder proyek (sudah otomatis menggunakan **SQLite**, tanpa perlu setup MySQL/XAMPP):
 
 ```bash
 composer install
@@ -40,81 +18,42 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-> **Catatan Pengguna Windows (CMD / PowerShell):** Jika `cp` tidak dikenali di CMD, gunakan `copy .env.example .env`. Proyek sudah dikonfigurasi menggunakan **SQLite** secara *default* sehingga langsung berjalan **tanpa perlu menyalakan MySQL/XAMPP**.
-
-Periksa daftar rute API yang aktif dengan perintah:
-
-```bash
-php artisan route:list --path=api
-```
-
-### B. Pengaturan Akses & Header Wajib
 * **Base URL:** `http://127.0.0.1:8000`
+* **Cek Daftar Rute:** `php artisan route:list --path=api`
+* **Akun Uji Seeder:**
+  * **Email:** `ade.suliwardana@palcomtech.ac.id`
+  * **Password:** `Rahasia123!`
+* **Aturan Token:** Jalankan **Endpoint 1 (`POST /api/v1/auth/login`)** terlebih dahulu, lalu salin nilai `data.token` untuk menggantikan placeholder `<TOKEN>` pada endpoint lainnya.
+
+### Daftar Endpoint Utama yang Didokumentasikan
+1. [`POST /api/v1/auth/login`](#1-post-apiv1authlogin) — Autentikasi & penerbitan Bearer Token
+2. [`GET /api/v1/foods`](#2-get-apiv1foods) — Melihat & memfilter katalog makanan ekonomis
+3. [`GET /api/v1/foods/{id}`](#3-get-apiv1foodsid) — Melihat detail nutrisi satu makanan berdasarkan ID
+4. [`POST /api/v1/logs`](#4-post-apiv1logs) — Mencatat konsumsi makanan harian pengguna
+5. [`POST /api/v1/ml/recommend`](#5-post-apiv1mlrecommend) — Analisis defisit protein & rekomendasi menu murah (ML)
+
+---
+
+## 1. `POST /api/v1/auth/login`
+
+### Method, path, dan fungsi
+* **Method & Path:** `POST /api/v1/auth/login`
+* **Fungsi:** Mengautentikasi email dan password pengguna serta menerbitkan *Bearer Token* Laravel Sanctum untuk mengakses seluruh endpoint terproteksi.
+
+### Akses dan input
+* **Autentikasi:** Public (tidak memerlukan token).
 * **Header Wajib:**
-  * Semua *request*: `Accept: application/json`
-  * Request `POST` / `PUT` dengan body JSON: `Content-Type: application/json`
-  * Endpoint terproteksi Sanctum: `Authorization: Bearer <TOKEN>` *(ganti `<TOKEN>` dengan nilai `data.token` hasil login; jangan gunakan teks `<TOKEN>` secara harfiah)*.
-
-### C. Akun Uji Siap Pakai (Hasil Seeder)
-
-| Role | Email | Password | Target Protein Harian |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `ade.suliwardana@palcomtech.ac.id` | `Rahasia123!` | `65` gram |
-| **User** | `natasya.syawalna@palcomtech.ac.id` | `Rahasia123!` | `52` gram |
-
-### D. Menjalankan Request Pertama (cURL)
-
-**Langkah 1 — Login untuk mendapatkan `<TOKEN>`:**
-```bash
-curl -i -X POST http://127.0.0.1:8000/api/v1/auth/login \
-  -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  -d '{"email":"ade.suliwardana@palcomtech.ac.id","password":"Rahasia123!"}'
-```
-
-**Langkah 2 — Salin nilai `data.token` lalu panggil katalog makanan (`GET /api/v1/foods`):**
-```bash
-curl -i http://127.0.0.1:8000/api/v1/foods \
-  -H "Accept: application/json" \
-  -H "Authorization: Bearer <TOKEN>"
-```
-
----
-
-## 2. Inventaris Endpoint Utama
-
-| Method & Path | Akses | Kegunaan Utama | Bukti Sukses |
-| :--- | :--- | :--- | :--- |
-| `POST /api/v1/auth/login` | Public | Autentikasi pengguna & penerbitan Bearer Token | `200`, objek `user` & `token` |
-| `GET /api/v1/foods` | Sanctum | Melihat & mencari katalog makanan ekonomis | `200`, array `data` makanan |
-| `GET /api/v1/foods/{id}` | Sanctum | Melihat detail nutrisi makanan berdasarkan ID | `200`, objek detail makanan |
-| `POST /api/v1/logs` | Sanctum | Mencatat konsumsi makanan harian pengguna | `201`, objek `log_id` & kalkulasi gizi |
-| `POST /api/v1/ml/recommend` | Sanctum | Analisis defisit protein & rekomendasi menu murah | `200`, objek `daily_summary` & `ml_recommendation` |
-
----
-
-## 3. Referensi Endpoint Lengkap
-
----
-
-## POST /api/v1/auth/login
-
-### Fungsi, akses, dan header
-* **Fungsi:** Mengautentikasi kredensial pengguna dan menerbitkan token akses Laravel Sanctum.
-* **Akses:** Public (tanpa token).
-* **Header:**
   * `Accept: application/json`
   * `Content-Type: application/json`
+* **Field Body (JSON):**
 
-### Field body dan aturan
-
-| Field | Tipe | Wajib | Aturan | Contoh |
+| Field | Tipe | Wajib | Aturan Validasi | Contoh |
 | :--- | :--- | :--- | :--- | :--- |
-| `email` | string | Ya | Format email valid | `"ade.suliwardana@palcomtech.ac.id"` |
-| `password` | string | Ya | Minimal 8 karakter | `"Rahasia123!"` |
+| `email` | string | Ya | Format email yang valid | `"ade.suliwardana@palcomtech.ac.id"` |
+| `password` | string | Ya | String, minimal 8 karakter | `"Rahasia123!"` |
 
 ### Contoh request
-* **URL:** `http://127.0.0.1:8000/api/v1/auth/login`
+* **URL Lengkap:** `http://127.0.0.1:8000/api/v1/auth/login`
 * **Body (`raw` / `JSON`):**
 ```json
 {
@@ -122,8 +61,16 @@ curl -i http://127.0.0.1:8000/api/v1/foods \
   "password": "Rahasia123!"
 }
 ```
+* **Perintah cURL:**
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/v1/auth/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ade.suliwardana@palcomtech.ac.id","password":"Rahasia123!"}'
+```
 
-### Respons sukses (200)
+### Respons sukses
+* **Status HTTP:** `200 OK`
 ```json
 {
   "success": true,
@@ -144,50 +91,140 @@ curl -i http://127.0.0.1:8000/api/v1/foods \
   }
 }
 ```
-> Salin nilai `data.token` untuk dipasang pada header `Authorization: Bearer <TOKEN>` di seluruh *endpoint* terproteksi berikutnya.
+> Salin nilai `data.token` dari respons di atas untuk dipakai pada header `Authorization: Bearer <TOKEN>` di endpoint berikutnya.
 
-### Respons gagal (422/401) dan perbaikan
-* **HTTP 422 (Validasi Gagal):** Kirim `password` kurang dari 8 karakter (misal `"123"`).
-```json
-{
-  "success": false,
-  "message": "Validasi data gagal",
-  "errors": {
-    "password": [
-      "Password minimal 8 karakter."
-    ]
-  }
-}
-```
-  * *Perbaikan:* Pastikan `email` berformat valid dan `password` minimal 8 karakter (`"Rahasia123!"`).
-* **HTTP 401 (Kredensial Salah):** Password minimal 8 karakter tetapi tidak sesuai dengan akun terdaftar.
-  * *Perbaikan:* Gunakan akun seeder `ade.suliwardana@palcomtech.ac.id` dengan password `Rahasia123!`.
+### Respons gagal
+* **Skenario 1 — Validasi Input Gagal:**
+  * **Pemicu:** Mengirim `password` kurang dari 8 karakter (contoh: `"123"`).
+  * **Status HTTP:** `422 Unprocessable Entity`
+  * **Pesan JSON:**
+    ```json
+    {
+      "success": false,
+      "message": "Validasi data gagal",
+      "errors": {
+        "password": [
+          "Password minimal 8 karakter."
+        ]
+      }
+    }
+    ```
+  * **Cara Memperbaiki Request:** Isi `password` minimal 8 karakter dan pastikan format `email` benar.
+* **Skenario 2 — Kredensial Tidak Cocok:**
+  * **Pemicu:** Email tidak terdaftar atau password salah (contoh: `"SalahPassword123"`).
+  * **Status HTTP:** `401 Unauthorized`
+  * **Pesan JSON:** `{"success": false, "message": "Email atau password salah."}`
+  * **Cara Memperbaiki Request:** Gunakan email `ade.suliwardana@palcomtech.ac.id` dan password `Rahasia123!`.
 
 ---
 
-## GET /api/v1/foods dan GET /api/v1/foods/{id}
+## 2. `GET /api/v1/foods`
 
-### Fungsi, akses, dan header
-* **Fungsi:** Mengambil daftar katalog menu makanan ekonomis (`GET /api/v1/foods`) atau melihat detail satu makanan berdasarkan ID (`GET /api/v1/foods/{id}`).
-* **Akses:** Terproteksi Sanctum (`auth:sanctum`).
-* **Header:**
+### Method, path, dan fungsi
+* **Method & Path:** `GET /api/v1/foods`
+* **Fungsi:** Mengambil daftar katalog makanan ekonomis/warteg beserta kandungan nutrisi dan estimasi harga, mendukung pencarian nama dan filter kategori.
+
+### Akses dan input
+* **Autentikasi:** Terproteksi Laravel Sanctum (`Bearer <TOKEN>`).
+* **Header Wajib:**
   * `Accept: application/json`
   * `Authorization: Bearer <TOKEN>`
+* **Parameter Query (Opsional):**
 
-### Parameter query dan path
-
-| Parameter | Lokasi | Tipe | Wajib | Aturan / Keterangan | Contoh |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `search` | Query (`GET /foods`) | string | Tidak | Filter kata kunci nama makanan | `?search=Tempe` |
-| `category` | Query (`GET /foods`) | string | Tidak | `makanan_pokok`, `lauk_protein`, `sayuran`, `camilan` | `?category=lauk_protein` |
-| `id` | Path (`GET /foods/{id}`) | integer | Ya | ID makanan di tabel `foods` (tersedia `1` s.d. `12`) | `12` |
+| Parameter | Tipe | Wajib | Aturan / Pilihan Nilai | Contoh |
+| :--- | :--- | :--- | :--- | :--- |
+| `search` | string | Tidak | Kata kunci pencarian nama makanan | `Tempe` |
+| `category` | string | Tidak | `makanan_pokok`, `lauk_protein`, `sayuran`, `camilan` | `lauk_protein` |
+| `max_price` | integer | Tidak | Filter batas harga maksimum (Rupiah) | `3000` |
 
 ### Contoh request
-* **Daftar / Pencarian:** `GET http://127.0.0.1:8000/api/v1/foods?search=Tempe`
-* **Detail berdasarkan ID:** `GET http://127.0.0.1:8000/api/v1/foods/12`
+* **URL Lengkap:** `http://127.0.0.1:8000/api/v1/foods?search=Tempe`
+* **Body:** Tidak ada.
+* **Perintah cURL:**
+```bash
+curl -i "http://127.0.0.1:8000/api/v1/foods?search=Tempe" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer <TOKEN>"
+```
 
-### Respons sukses (200)
-Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
+### Respons sukses
+* **Status HTTP:** `200 OK`
+```json
+{
+  "success": true,
+  "message": "Katalog makanan ekonomis berhasil diambil",
+  "data": [
+    {
+      "id": 7,
+      "food_name": "Tempe Orek Kering",
+      "serving_unit": "porsi",
+      "calorie_kcal": 175,
+      "protein_g": 10.5,
+      "carbs_g": 14,
+      "fat_g": 8.5,
+      "fiber_g": 3.5,
+      "estimated_price_idr": 3000,
+      "category": "lauk_protein"
+    },
+    {
+      "id": 12,
+      "food_name": "Tempe Goreng Tepung",
+      "serving_unit": "potong",
+      "calorie_kcal": 120,
+      "protein_g": 7,
+      "carbs_g": 9,
+      "fat_g": 6.5,
+      "fiber_g": 1.8,
+      "estimated_price_idr": 1500,
+      "category": "lauk_protein"
+    }
+  ]
+}
+```
+
+### Respons gagal
+* **Pemicu:** Mengirim request tanpa menyertakan header `Authorization: Bearer <TOKEN>` atau token tidak valid.
+* **Status HTTP:** `401 Unauthorized`
+* **Pesan JSON:**
+```json
+{
+  "success": false,
+  "message": "Unauthenticated. Sertakan header Authorization: Bearer <TOKEN> yang valid."
+}
+```
+* **Cara Memperbaiki Request:** Login ulang di `POST /api/v1/auth/login`, salin nilai `data.token`, lalu pasang di header `Authorization: Bearer <TOKEN>`.
+
+---
+
+## 3. `GET /api/v1/foods/{id}`
+
+### Method, path, dan fungsi
+* **Method & Path:** `GET /api/v1/foods/{id}`
+* **Fungsi:** Melihat rincian lengkap kandungan gizi (kalori, protein, karbohidrat, lemak, serat) dan estimasi harga satu makanan berdasarkan ID.
+
+### Akses dan input
+* **Autentikasi:** Terproteksi Laravel Sanctum (`Bearer <TOKEN>`).
+* **Header Wajib:**
+  * `Accept: application/json`
+  * `Authorization: Bearer <TOKEN>`
+* **Parameter Path:**
+
+| Parameter | Tipe | Wajib | Aturan | Contoh |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | integer | Ya | Angka bulat positif ID makanan terdaftar (`1`–`12` pada data seeder) | `12` |
+
+### Contoh request
+* **URL Lengkap:** `http://127.0.0.1:8000/api/v1/foods/12`
+* **Body:** Tidak ada.
+* **Perintah cURL:**
+```bash
+curl -i http://127.0.0.1:8000/api/v1/foods/12 \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### Respons sukses
+* **Status HTTP:** `200 OK`
 ```json
 {
   "success": true,
@@ -207,41 +244,43 @@ Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
 }
 ```
 
-### Respons gagal (404/401) dan perbaikan
-* **HTTP 404 (ID Tidak Ditemukan):** Kirim `GET http://127.0.0.1:8000/api/v1/foods/9999` (ID `9999` tidak terdaftar).
+### Respons gagal
+* **Pemicu:** Mengirim parameter `{id}` yang tidak ada di database (contoh: `9999`).
+* **Status HTTP:** `404 Not Found`
+* **Pesan JSON:**
 ```json
 {
   "success": false,
   "message": "Data makanan dengan ID 9999 tidak ditemukan."
 }
 ```
-  * *Perbaikan:* Gunakan ID makanan yang valid (`1` s.d. `12`) dari hasil `GET /api/v1/foods`.
-* **HTTP 401 (Tanpa Token):** Mengakses endpoint tanpa header `Authorization: Bearer <TOKEN>`.
-  * *Perbaikan:* Sertakan header `Authorization: Bearer <TOKEN>` yang valid dari hasil login.
+* **Cara Memperbaiki Request:** Gunakan ID makanan yang valid (`1` s.d. `12`) yang dapat dicek terlebih dahulu melalui `GET /api/v1/foods`.
 
 ---
 
-## POST /api/v1/logs
+## 4. `POST /api/v1/logs`
 
-### Fungsi, akses, dan header
-* **Fungsi:** Mencatat item makanan yang dikonsumsi pengguna beserta kalkulasi otomatis kalori, protein, dan estimasi pengeluaran harian.
-* **Akses:** Terproteksi Sanctum (`auth:sanctum`).
-* **Header:**
+### Method, path, dan fungsi
+* **Method & Path:** `POST /api/v1/logs`
+* **Fungsi:** Mencatat makanan harian yang dikonsumsi pengguna berdasarkan porsi warung serta menghitung otomatis total kalori, protein, dan estimasi biaya harian.
+
+### Akses dan input
+* **Autentikasi:** Terproteksi Laravel Sanctum (`Bearer <TOKEN>`).
+* **Header Wajib:**
   * `Accept: application/json`
   * `Content-Type: application/json`
   * `Authorization: Bearer <TOKEN>`
+* **Field Body (JSON):**
 
-### Field body dan aturan
-
-| Field | Tipe | Wajib | Aturan | Contoh |
+| Field | Tipe | Wajib | Aturan Validasi | Contoh |
 | :--- | :--- | :--- | :--- | :--- |
-| `food_id` | integer | Ya | Harus terdaftar di tabel `foods` (`exists:foods,id`) | `12` |
+| `food_id` | integer | Ya | Harus ada di tabel `foods` (`exists:foods,id`) | `12` |
 | `serving_count` | numeric | Ya | Minimal `0.5`, maksimal `20` | `2.0` |
 | `meal_type` | string | Ya | Salah satu: `sarapan`, `makan_siang`, `makan_malam`, `camilan` | `"makan_siang"` |
-| `log_date` | string | Tidak | Format `YYYY-MM-DD` (default: tanggal hari ini) | `"2026-11-30"` |
+| `log_date` | string | Tidak | Tanggal valid format `YYYY-MM-DD` (default: hari ini) | `"2026-11-30"` |
 
 ### Contoh request
-* **URL:** `http://127.0.0.1:8000/api/v1/logs`
+* **URL Lengkap:** `http://127.0.0.1:8000/api/v1/logs`
 * **Body (`raw` / `JSON`):**
 ```json
 {
@@ -251,8 +290,17 @@ Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
   "log_date": "2026-11-30"
 }
 ```
+* **Perintah cURL:**
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/v1/logs \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{"food_id":12,"serving_count":2.0,"meal_type":"makan_siang","log_date":"2026-11-30"}'
+```
 
-### Respons sukses (201)
+### Respons sukses
+* **Status HTTP:** `201 Created`
 ```json
 {
   "success": true,
@@ -272,8 +320,10 @@ Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
 }
 ```
 
-### Respons gagal (422) dan perbaikan
-* **HTTP 422 (Validasi Gagal):** Ubah `serving_count` menjadi `0`.
+### Respons gagal
+* **Pemicu:** Mengisi nilai `serving_count` menjadi `0` (kurang dari batas minimal `0.5`).
+* **Status HTTP:** `422 Unprocessable Entity`
+* **Pesan JSON:**
 ```json
 {
   "success": false,
@@ -285,39 +335,50 @@ Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
   }
 }
 ```
-  * *Perbaikan:* Ubah nilai `serving_count` menjadi minimal `0.5` dan pastikan `food_id` valid.
+* **Cara Memperbaiki Request:** Ubah nilai `serving_count` menjadi minimal `0.5` (misalnya `1.0` atau `2.0`), pastikan `food_id` tersedia di katalog `foods`, dan `meal_type` sesuai pilihan yang diizinkan.
 
 ---
 
-## POST /api/v1/ml/recommend
+## 5. `POST /api/v1/ml/recommend`
 
-### Fungsi, akses, dan header
-* **Fungsi:** Menganalisis akumulasi protein harian pengguna terhadap target fisik, mendeteksi status defisit gizi, dan memberikan rekomendasi menu lauk protein paling hemat biaya.
-* **Akses:** Terproteksi Sanctum (`auth:sanctum`).
-* **Header:**
+### Method, path, dan fungsi
+* **Method & Path:** `POST /api/v1/ml/recommend`
+* **Fungsi:** Menganalisis total asupan protein harian pengguna terhadap target fisik harian, menentukan status defisit gizi, dan memberikan rekomendasi tambahan menu protein paling ekonomis.
+
+### Akses dan input
+* **Autentikasi:** Terproteksi Laravel Sanctum (`Bearer <TOKEN>`).
+* **Header Wajib:**
   * `Accept: application/json`
   * `Content-Type: application/json`
   * `Authorization: Bearer <TOKEN>`
+* **Field Body (JSON):**
 
-### Field body dan aturan
-
-| Field | Tipe | Wajib | Aturan | Contoh |
+| Field | Tipe | Wajib | Aturan Validasi | Contoh |
 | :--- | :--- | :--- | :--- | :--- |
-| `date` | string | Tidak | Tanggal valid format `YYYY-MM-DD` (default: hari ini) | `"2026-11-02"` |
+| `date` | string | Tidak | Format tanggal `YYYY-MM-DD` (default: tanggal hari ini) | `"2026-11-02"` |
 | `max_budget_idr` | integer | Tidak | Anggaran tambahan maksimal dalam Rupiah, minimal `1000` | `10000` |
 
 ### Contoh request
-> Gunakan tanggal `"2026-11-02"` pada akun `ade.suliwardana@palcomtech.ac.id` untuk menguji data sampel hasil seeder (`28.5g` dari target `65g`).
+> Gunakan tanggal `"2026-11-02"` pada akun seeder `ade.suliwardana@palcomtech.ac.id` untuk menguji data riwayat konsumsi sampel (`28.5g` dari target `65g`).
 
-* **URL:** `http://127.0.0.1:8000/api/v1/ml/recommend`
+* **URL Lengkap:** `http://127.0.0.1:8000/api/v1/ml/recommend`
 * **Body (`raw` / `JSON`):**
 ```json
 {
   "date": "2026-11-02"
 }
 ```
+* **Perintah cURL:**
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/v1/ml/recommend \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{"date":"2026-11-02"}'
+```
 
-### Respons sukses (200)
+### Respons sukses
+* **Status HTTP:** `200 OK`
 ```json
 {
   "success": true,
@@ -354,8 +415,10 @@ Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
 }
 ```
 
-### Respons gagal (422) dan perbaikan
-* **HTTP 422 (Validasi Tanggal Gagal):** Kirim format `date` yang keliru seperti `"02-11-2026"`.
+### Respons gagal
+* **Pemicu:** Mengirimkan format tanggal `date` yang tidak sesuai standar (contoh: `"02-11-2026"`).
+* **Status HTTP:** `422 Unprocessable Entity`
+* **Pesan JSON:**
 ```json
 {
   "success": false,
@@ -367,18 +430,18 @@ Contoh respons `GET http://127.0.0.1:8000/api/v1/foods/12`:
   }
 }
 ```
-  * *Perbaikan:* Gunakan format tanggal `YYYY-MM-DD`, misalnya `"2026-11-02"`.
+* **Cara Memperbaiki Request:** Ubah penulisan `date` ke format `YYYY-MM-DD`, misalnya `"2026-11-02"`.
 
 ---
 
-## 4. Daftar Endpoint Pendukung Lainnya
+## Lampiran: Daftar Endpoint Pendukung Lainnya
 
-| Method & Path | Akses | Kegunaan |
+| Method & Path | Autentikasi | Fungsi |
 | :--- | :--- | :--- |
-| `POST /api/v1/auth/register` | Public | Registrasi akun baru & kalkulasi otomatis target kalori/protein |
-| `GET /api/v1/auth/me` | Sanctum | Mengambil detail profil & target gizi pengguna aktif |
+| `POST /api/v1/auth/register` | Public | Registrasi akun baru & kalkulasi otomatis target BMR/protein |
+| `GET /api/v1/auth/me` | Sanctum | Mengambil detail profil fisik & target gizi pengguna aktif |
 | `PUT /api/v1/auth/profile` | Sanctum | Memperbarui berat/tinggi/aktivitas & hitung ulang target gizi |
 | `POST /api/v1/auth/logout` | Sanctum | Mencabut token Sanctum sesi aktif |
 | `POST /api/v1/foods` | Sanctum + Admin | Menambahkan item makanan baru ke master katalog |
-| `GET /api/v1/logs?date=YYYY-MM-DD` | Sanctum | Melihat daftar konsumsi harian beserta ringkasan `daily_nutrition` |
-| `DELETE /api/v1/logs/{id}` | Sanctum | Menghapus catatan konsumsi harian milik pengguna |
+| `GET /api/v1/logs?date=YYYY-MM-DD` | Sanctum | Melihat riwayat konsumsi harian & ringkasan `daily_nutrition` |
+| `DELETE /api/v1/logs/{id}` | Sanctum | Menghapus catatan konsumsi harian berdasarkan ID |
